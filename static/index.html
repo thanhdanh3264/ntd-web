@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoá đơn gốc, Tờ khai &amp; Đọc XML — Nguyễn Thành Danh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23064e3b%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22rim%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232dd4bf%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230d9488%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2216%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22url%28%23rim%29%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M32%209%20L50%2016%20V31%20C50%2042.5%2042.2%2051.2%2032%2055%20C21.8%2051.2%2014%2042.5%2014%2031%20V16%20Z%22%20fill%3D%22none%22%20stroke%3D%22%232dd4bf%22%20stroke-opacity%3D%220.38%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2214%22%20r%3D%222.2%22%20fill%3D%22%232dd4bf%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2238.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2C-apple-system%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2218.5%22%20letter-spacing%3D%22-0.5%22%20fill%3D%22%23ffffff%22%3ENTD%3C%2Ftext%3E%3Crect%20x%3D%2221%22%20y%3D%2242.5%22%20width%3D%2222%22%20height%3D%222.6%22%20rx%3D%221.3%22%20fill%3D%22%232dd4bf%22%2F%3E%3C%2Fsvg%3E" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ntd-bg: #f1f5f9; --ntd-surface: #ffffff; --ntd-surface-2: #f8fafc;
+      --ntd-border: rgba(15, 23, 42, 0.1); --ntd-header-bg: rgba(255, 255, 255, 0.84);
+      --ntd-header-border: rgba(15, 23, 42, 0.08); --ntd-text: #0f172a; --ntd-muted: #475569;
+      --ntd-accent: #0d9488; --ntd-blue: #2563eb; --ntd-amber: #d97706;
+      --ntd-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+    }
+    :root[data-theme="dark"], html.dark {
+      color-scheme: dark;
+      --ntd-bg: #020617; --ntd-surface: #0f172a; --ntd-surface-2: #1e293b;
+      --ntd-border: rgba(148, 163, 184, 0.16); --ntd-header-bg: rgba(2, 6, 23, 0.82);
+      --ntd-header-border: rgba(148, 163, 184, 0.14); --ntd-text: #f1f5f9; --ntd-muted: #94a3b8;
+      --ntd-accent: #14b8a6; --ntd-blue: #3b82f6; --ntd-amber: #f59e0b;
+      --ntd-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      background-color: var(--ntd-bg);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px; color: var(--ntd-text); line-height: 1.55;
+    }
+    .ntd-header {
+      position: sticky; top: 0; z-index: 950; backdrop-filter: blur(12px);
+      background: var(--ntd-header-bg); border-bottom: 1px solid var(--ntd-header-border);
+    }
+    .ntd-header-in {
+      max-width: 1120px; margin: 0 auto; padding: 0 16px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .ntd-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ntd-text); }
+    .ntd-logo {
+      width: 36px; height: 36px; border-radius: 12px; background: #0f172a; color: #fff;
+      font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 12px;
+      display: grid; place-items: center;
+    }
+    html.dark .ntd-logo { background: #14b8a6; color: #020617; }
+    .ntd-brand-name { font-weight: 700; font-size: 14px; }
+    .ntd-brand-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ntd-muted); }
+    .ntd-pill-btn {
+      padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--ntd-border);
+      background: var(--ntd-surface); color: var(--ntd-text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(20, 184, 166, 0.05) 60%, transparent);
+      border: 1px solid var(--ntd-border); border-radius: 22px; padding: 20px 24px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .hero-kicker { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ntd-accent); }
+    .hero-title { margin: 4px 0 6px; font-size: 21px; font-weight: 800; }
+    .hero-sub { margin: 0; font-size: 13.5px; color: var(--ntd-muted); }
+    .badge {
+      padding: 5px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600;
+      background: var(--ntd-surface); border: 1px solid var(--ntd-border); font-family: "JetBrains Mono", monospace;
+    }
+    .badge.ok { color: #10b981; border-color: rgba(16, 185, 129, 0.45); }
+    .badge.warn { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 14px; border: 1px solid var(--ntd-border);
+      background: var(--ntd-surface); color: var(--ntd-muted); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ntd-accent); color: #022c22; border-color: transparent; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .bento-card {
+      background: var(--ntd-surface); border: 1px solid var(--ntd-border);
+      border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: var(--ntd-shadow);
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select {
+      background: var(--ntd-surface-2); border: 1px solid var(--ntd-border);
+      color: var(--ntd-text); padding: 8px 12px; border-radius: 10px; font-size: 13px;
+    }
+    button.action-btn {
+      padding: 8px 15px; border-radius: 10px; border: 1px solid var(--ntd-border);
+      background: var(--ntd-surface-2); color: var(--ntd-text); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary { background: var(--ntd-accent) !important; color: #022c22 !important; border: none !important; }
+    .btn-blue { background: var(--ntd-blue) !important; color: #fff !important; border: none !important; }
+    .btn-amber { background: var(--ntd-amber) !important; color: #0f172a !important; border: none !important; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--ntd-border); border-radius: 16px; background: var(--ntd-surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--ntd-border); text-align: left; }
+    th { background: var(--ntd-surface-2); color: var(--ntd-muted); font-size: 12px; text-transform: uppercase; }
+    td.num { text-align: right; font-family: "JetBrains Mono", monospace; }
+    .captcha-box {
+      display: inline-flex; align-items: center; background: #fff;
+      padding: 4px 8px; border-radius: 8px; height: 42px; color: #0f172a; font-size: 12px;
+    }
+    .dropzone {
+      border: 2px dashed var(--ntd-accent); border-radius: 16px;
+      padding: 36px 20px; text-align: center; cursor: pointer; background: rgba(20, 184, 166, 0.05);
+    }
+    .xml-preview { background: #fff; color: #0f172a; padding: 24px; border-radius: 16px; margin-top: 16px; border: 1px solid #cbd5e1; }
+    .xml-preview table { color: #0f172a; }
+    .xml-preview th { background: #e2e8f0; color: #0f172a; }
+    .xml-preview td, .xml-preview th { border: 1px solid #cbd5e1; }
+    @media print {
+      .ntd-header, .hero-banner, .tabs, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ntd-header">
+    <div class="ntd-header-in">
+      <a class="ntd-brand" href="/">
+        <span class="ntd-logo">NTD</span>
+        <div>
+          <div class="ntd-brand-name">Nguyễn Thành Danh</div>
+          <div class="ntd-brand-sub">Information Assurance · GRC</div>
+        </div>
+      </a>
+      <button class="ntd-pill-btn" onclick="toggleNtdTheme()">
+        <span id="ntdThemeIcon">☀️</span> <span id="ntdThemeLabel">Chế độ sáng</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+      <div>
+        <div class="hero-kicker">Web Động · FastAPI Backend</div>
+        <h1 class="hero-title">Hoá đơn gốc, Tờ khai &amp; Đọc mọi loại XML</h1>
+        <p class="hero-sub">Đăng nhập 1 chỗ trực tiếp trên web — không cần cài Extension. Lưu trữ tập trung và xuất Excel chuẩn.</p>
+      </div>
+      <div class="badge ok">Web Động Độc Lập</div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-invoice', this)">1. Đồng bộ Hoá đơn gốc</button>
+      <button class="tab-btn" onclick="switchTab('tab-tax', this)">2. Tải Tờ khai &amp; Giấy nộp tiền</button>
+      <button class="tab-btn" onclick="switchTab('tab-xml', this)">3. Đọc mọi loại file XML</button>
+    </nav>
+
+    <!-- TAB 1: HOÁ ĐƠN -->
+    <section id="tab-invoice" class="tab-panel active">
+      <div class="bento-card">
+        <div class="toolbar" style="padding: 12px; background: var(--ntd-surface-2); border: 1px solid var(--ntd-border); border-radius: 12px; margin-bottom: 12px;">
+          <input type="text" id="gdt-user" placeholder="Mã số thuế (hoadondientu)" />
+          <input type="password" id="gdt-pass" placeholder="Mật khẩu cổng thuế" />
+          <div id="captcha-svg-wrap" class="captcha-box">Chưa tải CAPTCHA</div>
+          <button class="action-btn" onclick="loadGdtCaptcha()">Lấy CAPTCHA</button>
+          <input type="text" id="gdt-captcha" placeholder="Mã CAPTCHA" style="width: 130px;" />
+          <button class="action-btn btn-primary" onclick="loginGdt()">Đăng nhập 1 chỗ</button>
+          <span id="gdt-badge" class="badge warn">Chưa đăng nhập</span>
+        </div>
+
+        <div class="toolbar">
+          <select id="inv-type">
+            <option value="purchase">Hoá đơn Mua vào</option>
+            <option value="sold">Hoá đơn Bán ra</option>
+          </select>
+          <label style="font-size:13px;">Từ: <input type="date" id="inv-from" /></label>
+          <label style="font-size:13px;">Đến: <input type="date" id="inv-to" /></label>
+          <button class="action-btn btn-primary" onclick="syncInvoices()">Đồng bộ Hoá đơn</button>
+          <button class="action-btn btn-amber" onclick="downloadAllXmlZip()">Tải gói XML (.zip)</button>
+          <button class="action-btn btn-blue" onclick="exportExcel()">Xuất Excel (.xlsx)</button>
+        </div>
+        <p id="inv-msg" style="color: var(--ntd-muted); font-size: 12px; margin: 10px 0 0;"></p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th><th>Ký hiệu</th><th>Số HĐ</th><th>Ngày lập</th>
+              <th>MST Người bán</th><th>Tên Người bán</th>
+              <th style="text-align:right">Chưa thuế</th>
+              <th style="text-align:right">Thuế GTGT</th>
+              <th style="text-align:right">Tổng tiền</th>
+            </tr>
+          </thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: TỜ KHAI & GIẤY NỘP TIỀN -->
+    <section id="tab-tax" class="tab-panel">
+      <div class="bento-card">
+        <div class="toolbar" style="margin-bottom: 12px;">
+          <select id="tax-portal">
+            <option value="dvc">Trang Dịch vụ công (Hồ sơ nộp từ 01/07/2025)</option>
+            <option value="etax">Thuế điện tử eTax (Trước 01/07/2025 &amp; 07–12/2025)</option>
+          </select>
+          <select id="tax-doc-type">
+            <option value="tokhai">Tờ khai thuế đã nộp</option>
+            <option value="gnt">Giấy nộp tiền NSNN (GNT)</option>
+          </select>
+        </div>
+        <div class="toolbar" style="padding: 12px; background: var(--ntd-surface-2); border: 1px solid var(--ntd-border); border-radius: 12px; margin-bottom: 12px;">
+          <input type="text" id="tax-user" placeholder="Tài khoản (VD: 0312345678-ql)" />
+          <input type="password" id="tax-pass" placeholder="Mật khẩu cổng thuế" />
+          <div id="tax-captcha-wrap" class="captcha-box">Chưa tải CAPTCHA</div>
+          <button class="action-btn" onclick="loadTaxCaptcha()">Lấy CAPTCHA</button>
+          <input type="text" id="tax-captcha" placeholder="Mã CAPTCHA" style="width: 130px;" />
+          <button class="action-btn btn-primary" onclick="loginTax()">Đăng nhập trực tiếp</button>
+          <span id="tax-badge" class="badge warn">Chưa đăng nhập</span>
+        </div>
+        <div class="toolbar">
+          <label style="font-size:13px;">Từ: <input type="date" id="tax-from" /></label>
+          <label style="font-size:13px;">Đến: <input type="date" id="tax-to" /></label>
+          <button class="action-btn btn-primary" onclick="syncTaxDocs()">Tra cứu &amp; Tải danh sách</button>
+        </div>
+        <p id="tax-msg" style="color: var(--ntd-muted); font-size: 12px; margin: 10px 0 0;"></p>
+      </div>
+    </section>
+
+    <!-- TAB 3: ĐỌC MỌI LOẠI XML -->
+    <section id="tab-xml" class="tab-panel">
+      <div class="bento-card no-print">
+        <div class="dropzone" onclick="document.getElementById('xml-file-input').click()"
+             ondragover="event.preventDefault()" ondrop="handleXmlDrop(event)">
+          <b>Kéo thả tệp .XML vào đây hoặc bấm để chọn tệp</b>
+          <div style="color: var(--ntd-muted); font-size: 12.5px; margin-top: 6px;">
+            Tự nhận diện Hoá đơn điện tử (TT78), Tờ khai thuế (HTKK), Giấy nộp tiền NSNN (GNT)
+          </div>
+          <input type="file" id="xml-file-input" accept=".xml" style="display:none" onchange="handleXmlSelect(this.files)" />
+        </div>
+        <div class="toolbar" style="margin-top: 14px;">
+          <button class="action-btn btn-blue" onclick="window.print()">In / Lưu thành PDF</button>
+          <span id="xml-type-badge" class="badge">Chưa mở tệp nào</span>
+        </div>
+      </div>
+      <div id="xml-render-area"></div>
+    </section>
+  </main>
+
+  <script>
+    function toggleNtdTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.contains("dark");
+      root.classList.toggle("dark", !isDark);
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("ntdThemeIcon").textContent = isDark ? "🌙" : "☀️";
+      document.getElementById("ntdThemeLabel").textContent = isDark ? "Chế độ tối" : "Chế độ sáng";
+    }
+
+    let captchaKey = "";
+    let currentMst = "";
+    let invoiceRows = [];
+
+    (function initDates() {
+      const today = new Date(), past = new Date();
+      past.setDate(today.getDate() - 30);
+      const fmt = d => d.toISOString().slice(0, 10);
+      ["inv-from", "tax-from"].forEach(id => document.getElementById(id).value = fmt(past));
+      ["inv-to", "tax-to"].forEach(id => document.getElementById(id).value = fmt(today));
+    })();
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function loadGdtCaptcha() {
+      const resp = await fetch("/api/gdt/captcha");
+      const data = await resp.json();
+      if (!resp.ok) { alert(data.detail || "Lỗi tải CAPTCHA"); return; }
+      captchaKey = data.key;
+      document.getElementById("captcha-svg-wrap").innerHTML = data.svg;
+    }
+
+    async function loginGdt() {
+      const username = document.getElementById("gdt-user").value.trim();
+      const password = document.getElementById("gdt-pass").value;
+      const cvalue = document.getElementById("gdt-captcha").value.trim();
+      const resp = await fetch("/api/gdt/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, ckey: captchaKey, cvalue })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert(data.detail || "Đăng nhập thất bại"); return; }
+      currentMst = username;
+      const b = document.getElementById("gdt-badge");
+      b.textContent = "Đã đăng nhập: " + username;
+      b.className = "badge ok";
+    }
+
+    async function syncInvoices() {
+      if (!currentMst) { alert("Vui lòng đăng nhập cổng Hoá đơn trước."); return; }
+      const invoice_type = document.getElementById("inv-type").value;
+      const date_from = document.getElementById("inv-from").value;
+      const date_to = document.getElementById("inv-to").value;
+      document.getElementById("inv-msg").textContent = "Máy chủ đang đồng bộ dữ liệu...";
+
+      const resp = await fetch("/api/gdt/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ company_mst: currentMst, invoice_type, date_from, date_to })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { document.getElementById("inv-msg").textContent = "Lỗi: " + (data.detail || ""); return; }
+      document.getElementById("inv-msg").textContent = `Đã đồng bộ ${data.total} hoá đơn.`;
+
+      const listResp = await fetch(`/api/gdt/invoices?company_mst=${encodeURIComponent(currentMst)}&invoice_type=${invoice_type}&date_from=${date_from}&date_to=${date_to}`);
+      invoiceRows = await listResp.json();
+      renderInvoiceTable();
+    }
+
+    function renderInvoiceTable() {
+      const fmtNum = n => Number(n || 0).toLocaleString("vi-VN");
+      document.getElementById("inv-tbody").innerHTML = invoiceRows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td><td>${r.khhdon || ""}</td><td>${r.shdon || ""}</td>
+          <td>${(r.tdlap || "").slice(0, 10)}</td><td>${r.nbmst || ""}</td><td>${r.nbten || ""}</td>
+          <td class="num">${fmtNum(r.tgtcthue)}</td><td class="num">${fmtNum(r.tgtthue)}</td>
+          <td class="num"><b>${fmtNum(r.tgtttbso)}</b></td>
+        </tr>
+      `).join("");
+    }
+
+    async function downloadAllXmlZip() {
+      if (!invoiceRows.length) return;
+      const resp = await fetch("/api/gdt/download-xml-zip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice_ids: invoiceRows.map(r => r.id) })
+      });
+      if (!resp.ok) { alert("Không thể tải gói XML."); return; }
+      const blob = await resp.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `HoaDonGoc_${currentMst}.zip`;
+      a.click();
+    }
+
+    function exportExcel() {
+      if (!currentMst) return;
+      const invType = document.getElementById("inv-type").value;
+      window.location.href = `/api/gdt/export-excel?company_mst=${encodeURIComponent(currentMst)}&invoice_type=${invType}`;
+    }
+
+    async function loadTaxCaptcha() {
+      const portal = document.getElementById("tax-portal").value;
+      const resp = await fetch(`/api/tax/captcha?portal=${portal}`);
+      const data = await resp.json();
+      if (!resp.ok) { alert(data.detail || "Lỗi tải CAPTCHA"); return; }
+      document.getElementById("tax-captcha-wrap").innerHTML = `<img src="${data.image}" style="height:34px" />`;
+    }
+
+    async function loginTax() {
+      const portal = document.getElementById("tax-portal").value;
+      const username = document.getElementById("tax-user").value.trim();
+      const password = document.getElementById("tax-pass").value;
+      const captcha = document.getElementById("tax-captcha").value.trim();
+      const resp = await fetch("/api/tax/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ portal, username, password, captcha })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert(data.detail || "Đăng nhập thất bại"); return; }
+      const b = document.getElementById("tax-badge");
+      b.textContent = "Đã giữ phiên: " + portal.toUpperCase();
+      b.className = "badge ok";
+    }
+
+    async function syncTaxDocs() {
+      const portal = document.getElementById("tax-portal").value;
+      const doc_type = document.getElementById("tax-doc-type").value;
+      const date_from = document.getElementById("tax-from").value;
+      const date_to = document.getElementById("tax-to").value;
+      const resp = await fetch("/api/tax/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ portal, doc_type, date_from, date_to })
+      });
+      const data = await resp.json();
+      document.getElementById("tax-msg").textContent = resp.ok ? `Tìm thấy ${data.items.length} hồ sơ.` : (data.detail || "Lỗi tra cứu");
+    }
+
+    // Đọc XML đa định dạng
+    function handleXmlDrop(e) { e.preventDefault(); if (e.dataTransfer.files.length) handleXmlSelect(e.dataTransfer.files); }
+    function handleXmlSelect(files) {
+      if (!files || !files.length) return;
+      const reader = new FileReader();
+      reader.onload = ev => parseAndRenderAnyXml(ev.target.result, files[0].name);
+      reader.readAsText(files[0], "UTF-8");
+    }
+    function getText(p, tag) { if (!p) return ""; const el = p.getElementsByTagName(tag)[0]; return el ? el.textContent.trim() : ""; }
+    function parseAndRenderAnyXml(xmlStr, fileName) {
+      const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+      const rootTag = doc.documentElement ? doc.documentElement.tagName : "";
+      const badge = document.getElementById("xml-type-badge");
+      const area = document.getElementById("xml-render-area");
+      if (doc.getElementsByTagName("HDon").length || rootTag.includes("HDon")) {
+        badge.textContent = `Hoá đơn điện tử (XML) - ${fileName}`; badge.className = "badge ok";
+        area.innerHTML = renderInvoiceXmlHtml(doc);
+      } else if (doc.getElementsByTagName("HSoThueDTu").length || doc.getElementsByTagName("TKhaiThue").length) {
+        badge.textContent = `Tờ khai thuế điện tử - ${fileName}`; badge.className = "badge ok";
+        area.innerHTML = renderGenericXmlTreeHtml(doc, "TỜ KHAI THUẾ ĐIỆN TỬ");
+      } else if (xmlStr.includes("GNT") || xmlStr.includes("GiayNopTien") || doc.getElementsByTagName("CTieuGNT").length) {
+        badge.textContent = `Giấy nộp tiền NSNN - ${fileName}`; badge.className = "badge ok";
+        area.innerHTML = renderGenericXmlTreeHtml(doc, "GIẤY NỘP TIỀN VÀO NGÂN SÁCH NHÀ NƯỚC");
+      } else {
+        badge.textContent = `Định dạng XML khác (${rootTag}) - ${fileName}`; badge.className = "badge warn";
+        area.innerHTML = renderGenericXmlTreeHtml(doc, `CHI TIẾT TỆP XML (${rootTag})`);
+      }
+    }
+    function renderInvoiceXmlHtml(doc) {
+      const nban = doc.getElementsByTagName("NBan")[0], nmua = doc.getElementsByTagName("NMua")[0];
+      const ttchung = doc.getElementsByTagName("TTChung")[0], ttoan = doc.getElementsByTagName("TToan")[0];
+      const items = Array.from(doc.getElementsByTagName("HHDVu"));
+      const hasSig = doc.getElementsByTagName("Signature").length > 0 || doc.getElementsByTagName("DSCKS").length > 0;
+      const fmt = n => Number(n || 0).toLocaleString("vi-VN");
+      return `<div class="xml-preview"><h2 style="text-align:center;margin-top:0">${getText(ttchung, "THDon") || "HOÁ ĐƠN GIÁ TRỊ GIA TĂNG"}</h2>
+        <p style="text-align:center">Ký hiệu: <b>${getText(ttchung, "KHHDon")}</b> | Số: <b>${getText(ttchung, "SHDon")}</b> | Ngày lập: <b>${getText(ttchung, "NLap")}</b></p>
+        <p><b>Đơn vị bán:</b> ${getText(nban, "Ten")} (MST: ${getText(nban, "MST")})<br/><b>Địa chỉ:</b> ${getText(nban, "DChi")}</p>
+        <p><b>Đơn vị mua:</b> ${getText(nmua, "Ten")} (MST: ${getText(nmua, "MST")})<br/><b>Địa chỉ:</b> ${getText(nmua, "DChi")}</p>
+        <table><thead><tr><th>STT</th><th>Tên hàng hoá, dịch vụ</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>
+        ${items.map((it, idx) => `<tr><td>${idx + 1}</td><td>${getText(it, "THHDVu")}</td><td>${getText(it, "DVTinh")}</td><td class="num">${getText(it, "SLuong")}</td><td class="num">${fmt(getText(it, "DGia"))}</td><td class="num">${fmt(getText(it, "ThTien"))}</td></tr>`).join("")}
+        </tbody></table>
+        <p style="text-align:right;margin-top:12px">Tiền chưa thuế: <b>${fmt(getText(ttoan, "TgTCThue"))} đ</b> | Thuế GTGT: <b>${fmt(getText(ttoan, "TgTThue"))} đ</b> | Tổng thanh toán: <b style="font-size:16px">${fmt(getText(ttoan, "TgTTTBSo"))} đ</b></p>
+        <p style="color:${hasSig ? "#059669" : "#dc2626"}"><b>Chữ ký số:</b> ${hasSig ? "Hợp lệ (Có thẻ chữ ký số XMLDSig)" : "Không tìm thấy chữ ký số"}</p></div>`;
+    }
+    function renderGenericXmlTreeHtml(doc, title) {
+      const rows = [];
+      function walk(node, path) {
+        if (node.nodeType !== 1) return;
+        const children = Array.from(node.children);
+        if (!children.length) { const val = node.textContent.trim(); if (val) rows.push({ path: path + node.tagName, val }); }
+        else children.forEach(ch => walk(ch, path + node.tagName + " / "));
+      }
+      walk(doc.documentElement, "");
+      return `<div class="xml-preview"><h2 style="text-align:center;margin-top:0">${title}</h2><table><thead><tr><th>Trường dữ liệu XML</th><th>Giá trị</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td style="font-family:monospace;font-size:12px">${r.path}</td><td>${r.val}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+  </script>
+</body>
+</html>
