@@ -15,7 +15,11 @@ class GdtAuthError(Exception):
 class GdtClient:
     """Client kết nối cổng Hoá đơn điện tử Tổng cục Thuế (hoadondientu.gdt.gov.vn)."""
 
-    BASE_URL = "https://hoadondientu.gdt.gov.vn"
+    CANDIDATE_BASE_URLS = [
+        "https://hoadondientu.gdt.gov.vn/api",
+        "https://hoadondientu.gdt.gov.vn:30000",
+        "https://hoadondientu.gdt.gov.vn/sfe",
+    ]
 
     def __init__(self, timeout: int = 30) -> None:
         self.session = requests.Session()
@@ -26,10 +30,11 @@ class GdtClient:
             }
         )
         self.timeout = timeout
+        self.base_url = self.CANDIDATE_BASE_URLS[0]
         self.token: Optional[str] = None
 
     def _request(self, method: str, path: str, max_retries: int = 3, **kwargs: Any) -> requests.Response:
-        url = f"{self.BASE_URL}/{path.lstrip('/')}"
+        url = f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
         headers = kwargs.pop("headers", {})
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
@@ -52,9 +57,21 @@ class GdtClient:
         raise RuntimeError(f"Không thể kết nối tới {url}")
 
     def fetch_captcha(self) -> Tuple[str, str]:
-        resp = self._request("GET", "captcha")
-        data = resp.json()
-        return data["key"], data["content"]
+        """Tự động dò endpoint CAPTCHA hợp lệ (/api, :30000 hoặc /sfe)."""
+        last_err: Optional[Exception] = None
+        for candidate in self.CANDIDATE_BASE_URLS:
+            try:
+                url = f"{candidate.rstrip('/')}/captcha"
+                resp = self.session.get(url, timeout=15)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    if "key" in data and "content" in data:
+                        self.base_url = candidate
+                        return data["key"], data["content"]
+            except Exception as exc:
+                last_err = exc
+                continue
+        raise RuntimeError(f"Không lấy được CAPTCHA từ cổng thuế: {last_err}")
 
     def login(self, username: str, password: str, ckey: str, cvalue: str) -> str:
         payload = {
