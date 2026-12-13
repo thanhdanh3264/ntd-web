@@ -25,8 +25,14 @@ class GdtClient:
         self.session = requests.Session()
         self.session.headers.update(
             {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                ),
                 "Accept": "application/json, text/plain, */*",
+                "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
+                "Origin": "https://hoadondientu.gdt.gov.vn",
+                "Referer": "https://hoadondientu.gdt.gov.vn/",
             }
         )
         self.timeout = timeout
@@ -44,11 +50,17 @@ class GdtClient:
                 resp = self.session.request(method, url, headers=headers, timeout=self.timeout, **kwargs)
                 if resp.status_code == 401:
                     raise GdtAuthError("Phiên đăng nhập đã hết hạn hoặc sai thông tin (401).")
+                if resp.status_code == 403:
+                    detail = resp.text.strip()[:250]
+                    raise GdtAuthError(f"Bị từ chối truy cập (403) tại {url}: {detail}")
                 if resp.status_code in (429, 500, 502, 503, 504):
                     time.sleep(1.5 * (2 ** attempt))
                     continue
-                resp.raise_for_status()
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"Lỗi {resp.status_code}: {resp.text.strip()[:250]}")
                 return resp
+            except GdtAuthError:
+                raise
             except requests.RequestException:
                 if attempt == max_retries - 1:
                     raise
@@ -57,7 +69,12 @@ class GdtClient:
         raise RuntimeError(f"Không thể kết nối tới {url}")
 
     def fetch_captcha(self) -> Tuple[str, str]:
-        """Tự động dò endpoint CAPTCHA hợp lệ (/api, :30000 hoặc /sfe)."""
+        """Khởi tạo cookie trang chủ và lấy CAPTCHA từ endpoint hợp lệ."""
+        try:
+            self.session.get("https://hoadondientu.gdt.gov.vn/", timeout=10)
+        except Exception:
+            pass
+
         last_err: Optional[Exception] = None
         for candidate in self.CANDIDATE_BASE_URLS:
             try:
