@@ -15,7 +15,7 @@ class GdtAuthError(Exception):
 class GdtClient:
     """Client kết nối cổng Hoá đơn điện tử Tổng cục Thuế (hoadondientu.gdt.gov.vn)."""
 
-    BASE_URL = "https://hoadondientu.gdt.gov.vn:30000"
+    BASE_URL = "https://hoadondientu.gdt.gov.vn"
 
     def __init__(self, timeout: int = 30) -> None:
         self.session = requests.Session()

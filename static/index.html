@@ -259,6 +259,7 @@
       ["inv-from", "tax-from"].forEach(id => document.getElementById(id).value = fmt(past));
       ["inv-to", "tax-to"].forEach(id => document.getElementById(id).value = fmt(today));
     })();
+    loadGdtCaptcha();
 
     function switchTab(id, btn) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
